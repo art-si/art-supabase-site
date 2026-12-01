@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { links, modules, type ModuleGroup } from './modules'
+import { computed, ref, shallowRef } from 'vue'
+import { links, moduleGroups, modules } from './modules'
 
 const base = import.meta.env.BASE_URL
 const menuOpen = ref(false)
-const activeGroup = ref<'全部' | ModuleGroup>('全部')
-const groups: Array<'全部' | ModuleGroup> = ['全部', '业务运营', '组织治理', '平台底座']
+const groups = ['全部', ...moduleGroups] as const
+const activeGroup = ref<(typeof groups)[number]>('全部')
 const visibleModules = computed(() =>
   activeGroup.value === '全部'
     ? modules
@@ -41,8 +41,7 @@ const showcases = [
     alt: '亿企工场应急演练计划页面真实截图',
   },
 ] as const
-const activeShowcase = ref(0)
-const currentShowcase = computed(() => showcases[activeShowcase.value]!)
+const activeShowcase = shallowRef<(typeof showcases)[number]>(showcases[0])
 
 function closeMenu() {
   menuOpen.value = false
@@ -283,9 +282,9 @@ function closeMenu() {
                 v-for="(shot, index) in showcases"
                 :key="shot.label"
                 type="button"
-                :class="['showcase-tab', { 'is-active': activeShowcase === index }]"
-                :aria-pressed="activeShowcase === index"
-                @click="activeShowcase = index"
+                :class="['showcase-tab', { 'is-active': activeShowcase === shot }]"
+                :aria-pressed="activeShowcase === shot"
+                @click="activeShowcase = shot"
               >
                 <span class="showcase-number">0{{ index + 1 }}</span
                 ><span
@@ -297,25 +296,25 @@ function closeMenu() {
             <div class="showcase-view">
               <a
                 class="showcase-image"
-                :href="`${base}${currentShowcase.image}`"
+                :href="`${base}${activeShowcase.image}`"
                 target="_blank"
                 rel="noopener noreferrer"
-                :aria-label="`查看${currentShowcase.label}截图原图`"
+                :aria-label="`查看${activeShowcase.label}截图原图`"
               >
                 <img
-                  :key="currentShowcase.image"
-                  :src="`${base}${currentShowcase.image}`"
-                  :width="currentShowcase.width"
-                  :height="currentShowcase.height"
-                  :alt="currentShowcase.alt"
+                  :key="activeShowcase.image"
+                  :src="`${base}${activeShowcase.image}`"
+                  :width="activeShowcase.width"
+                  :height="activeShowcase.height"
+                  :alt="activeShowcase.alt"
                   loading="lazy"
                 />
               </a>
               <div class="showcase-caption">
                 <div>
-                  <span>{{ currentShowcase.label }}</span>
-                  <h3>{{ currentShowcase.title }}</h3>
-                  <p>{{ currentShowcase.description }}</p>
+                  <span>{{ activeShowcase.label }}</span>
+                  <h3>{{ activeShowcase.title }}</h3>
+                  <p>{{ activeShowcase.description }}</p>
                 </div>
                 <a
                   :href="links.demo"
